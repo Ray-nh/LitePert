@@ -11,7 +11,7 @@ This directory contains the neural model definition, regression estimators, the 
 | Fit the regression heads for the target and pair studies | Five feature assets, raw H5AD matrices, and the retained-cell metadata and index arrays for standard seed 1. |
 | Rebuild the 18 main comparisons | All of the above plus the prepared splits, baseline predictions, checkpoints, and run manifests described below. |
 
-The repository provides code. The upstream preprocessing, original LitePert training driver, and historical split and asset builders are outside this directory. Original cell matrices, feature banks, checkpoints and per-condition prediction archives are external inputs. Consequently the published scores cannot be reconstructed from this code alone. Using newly created banks or a different alias mapping defines a new run.
+For inference and the prepared splits, use the [portable model collection](https://huggingface.co/Raynh945/LitePert) and the [download instructions](../../README.md#models-and-processed-data). The standalone loader restores the 18 fitted heads and supports a CPU example. Set `LITEPERT_ROOT` to the extracted `assets/transfer` directory for the public feature builder. Rebuilding the study end to end also requires the original source matrices, external checkpoints, historical run records and training setup. The native run layout below describes those additional inputs. The historical training driver is outside this distribution.
 
 ## Environment and quick check
 

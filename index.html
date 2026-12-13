@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="LitePert predicts single-cell perturbation responses. Explore the model, cross-cell-line experiments, inference benchmarks, code and weights.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='%2396e0db'/%3E%3Ccircle cx='17' cy='17' r='9' fill='%23813246'/%3E%3C/svg%3E">
+<title>LitePert | Single-cell perturbation response prediction</title>
+<style>
+:root{--ink:#19222b;--red:#852f41;--muted:#53606b;--rule:#d9d9d6;--paper:#faf9f6;--serif:Georgia,"Times New Roman",serif;--sans:"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:5.25rem}
+body{margin:0;font:17px/1.62 var(--sans);color:var(--ink);background:white;-webkit-font-smoothing:antialiased}
+a{color:var(--red);text-underline-offset:.22em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #a94355;outline-offset:4px}
+::selection{background:#efdadc}
+.wrap{width:min(90%,1250px);margin-inline:auto}
+header{position:sticky;top:0;z-index:3;background:var(--paper);border-top:4px solid var(--red);border-bottom:1px solid var(--rule)}
+nav,nav div,.row,.actions,figcaption,.tools,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+nav{min-height:68px}
+nav div{gap:clamp(1.1rem,3.5vw,3rem)}
+nav a{font-size:.875rem;color:var(--ink);text-decoration:none;font-weight:550}
+nav a:hover,nav a[aria-current]{color:var(--red);text-decoration:underline;text-underline-offset:6px}
+.logo{font: bold 1.7rem/1 var(--serif);letter-spacing:-.05em}
+.logo i{color:var(--red)}
+.logo:hover{text-decoration:none}
+.skip{position:fixed;top:-8rem;left:1rem;z-index:5;background:white;padding:.6rem 1rem}
+.skip:focus{top:1rem}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font:normal 1em/1.1 var(--serif);letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(3.8rem,7.1vw,6.65rem);line-height:1;letter-spacing:-.06em}
+h2{font-size:clamp(2.6rem,4.4vw,4.25rem)}
+h3{font-size:clamp(1.9rem,2.8vw,2.65rem)}
+.kicker{font:bold .73rem/1.5 var(--sans);color:var(--red);text-transform:uppercase;letter-spacing:.15em;margin-bottom:1rem}
+.hero{background:var(--paper)}
+.row{display:grid;grid-template-columns:37% 57%;align-items:center;gap:6%}
+.hero .row{padding-block:clamp(3rem,5.5vw,5.9rem);grid-template-columns:39% 56%;gap:5%}
+.subtitle{font:normal clamp(1.65rem,2.36vw,2.2rem)/1.17 var(--serif);letter-spacing:-.022em;margin:.8rem 0 1.2rem;text-wrap:balance}
+.text{color:var(--muted);font-size:1rem}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:.75rem;margin-top:1.7rem}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:.8rem;padding:.75rem 1.12rem;font:600 .92rem/1.35 var(--sans);text-decoration:none;color:var(--ink);border:1px solid #9d9d9d;border-radius:4px;transition:background .15s}
+.action:first-child{background:var(--red);color:white;border-color:var(--red)}
+.action:hover{background:#ebe8e3}
+.action:first-child:hover{background:#602333}
+.action span{font:1.1rem/1 var(--sans)}
+figure{min-width:0}
+.graph{display:block;cursor:zoom-in;background:white}
+.graph img{display:block;width:100%;height:auto}
+.hero .graph{padding:4.5% 3%;border:1px solid #e2e0dc}
+figcaption{font-size:.82rem;line-height:1.4;margin-top:.85rem;color:var(--muted)}
+figcaption b{font-family:var(--serif);font-size:.95rem;color:var(--red);margin-right:.45em}
+figcaption a{display:inline-flex;flex-shrink:0;align-items:center;gap:.43rem;color:var(--muted);text-decoration:none;padding:.25rem 0}
+figcaption a:hover{color:var(--red)}
+figcaption a:before{content:"⤢";font:1.35rem/.85 var(--sans)}
+.stats{border-top:1px solid #b7b7b5;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:repeat(3,1fr);padding-block:2rem}
+.stats a{display:grid;gap:.4rem;align-content:start;text-decoration:none;color:var(--muted);line-height:1.45;padding-inline:12%;font-size:.96rem}
+.stats a:first-child{padding-left:0}
+.stats a+a{border-left:1px solid var(--rule)}
+.stats a:last-child{padding-right:0}
+.stats strong{font:normal clamp(2.5rem,4vw,3.7rem)/1 var(--serif);letter-spacing:-.04em;color:var(--red);font-variant-numeric:lining-nums}
+.stats a:hover strong{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+#findings{padding-top:4.4rem}
+#findings>h2{margin-bottom:1.3rem}
+article{padding-block:3.8rem;border-top:1px solid var(--rule)}
+article:first-of-type{border-color:var(--ink)}
+article .text{margin-top:1rem}
+article strong{color:var(--ink);font-weight:600}
+details{margin-top:1.2rem;font-size:.92rem}
+summary{cursor:pointer;font-weight:600;color:var(--red);width:fit-content}
+details p{color:var(--muted);margin-top:.7rem}
+#resources{background:var(--ink);color:white;padding-block:4rem}
+#resources .kicker{color:#e4a9b3}
+#resources p:not(.kicker){color:#d8dce1;margin-top:1rem;max-width:38rem}
+.links a{padding:1rem 0;display:flex;align-items:center;justify-content:space-between;color:white;gap:1rem;border-bottom:1px solid #58606a;text-decoration:none}
+.links a:first-child{border-top:1px solid #58606a}
+.links a:hover{color:#efb3c2}
+code{display:inline-block;font: .9rem/1.5 Consolas,monospace;color:white;margin-top:.85rem;overflow-wrap:anywhere}
+footer .wrap{padding-block:1.5rem;color:var(--muted);font-size:.85rem}
+dialog{border:0;width:min(96vw,1750px);max-width:none;max-height:96dvh;padding:0;background:white;color:var(--ink);border-radius:3px}
+dialog::backdrop{background:rgba(12,19,26,.82)}
+body:has(dialog[open]){overflow:hidden}
+.tools{padding:.75rem 1rem;border-bottom:1px solid var(--rule);font-size:.925rem}
+.tools strong{margin-right:auto;font-family:var(--serif);font-size:1.1rem}
+.tools button{font:inherit;cursor:pointer;background:white;border:1px solid var(--rule);padding:.4rem .8rem;color:var(--ink);border-radius:3px}
+.tools button:hover{background:var(--paper)}
+.viewport{overflow:auto;max-height:calc(92dvh - 5rem);padding:1%;overscroll-behavior:contain}
+.viewport img{display:block;margin:auto;width:auto;max-width:100%;max-height:calc(88dvh - 6rem)}
+.viewport.full img{max-width:none;max-height:none}
+@media(max-width:950px){
+.row,.hero .row{grid-template-columns:1fr;gap:2.4rem}
+.wrap{width:min(89%,780px)}
+.hero .row{padding-block:2.75rem}
+.subtitle{max-width:25em}
+.text{max-width:45rem}
+.stats a{padding-inline:7%;font-size:.9rem}
+#findings{padding-top:3.3rem}
+article{padding-block:2.8rem}
+}
+@media(max-width:560px){
+html{scroll-padding-top:4.6rem}
+nav{min-height:59px;gap:.6rem}
+nav div{gap:1.05rem}
+nav a{font-size:.81rem}
+.logo{font-size:1.4rem}
+.hero .row{padding-block:2.2rem}
+.stats{grid-template-columns:1fr;padding:0}
+.stats a,.stats a:first-child,.stats a:last-child{grid-template-columns:6.85rem 1fr;align-items:center;gap:.9rem;padding:1rem 0}
+.stats a+a{border-left:0;border-top:1px solid var(--rule)}
+.stats strong{font-size:1.98rem}
+.action{gap:.5rem;font-size:.86rem;padding:.72rem .85rem}
+figcaption{font-size:.76rem}
+figcaption b{font-size:.85rem}
+.hero .graph{padding:4% 2%}
+.tools{gap:.55rem;padding:.6rem;font-size:.82rem}
+.tools strong{font-size:1rem}
+.tools button{padding:.5rem}
+#resources{padding-block:3rem}
+footer .wrap{align-items:flex-start}
+footer a{flex-shrink:0}
+}
+@media(max-width:370px){nav div{gap:.7rem}.action{padding:.68rem}.actions{gap:.45rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{header,.actions,figcaption a,dialog,footer,.skip{display:none}article,figure{break-inside:avoid}.hero,#resources{background:white}#resources,#resources p,#resources a,code{color:black!important}}
+:root{--ink:#112532;--red:#813246;--paper:#f9faf8}
+body{font-family:Inter,"Segoe UI",Arial,sans-serif}
+header{border-top:0;background:rgba(250,251,249,.96);backdrop-filter:blur(18px);border-color:#0c2b3b23}
+.wrap{width:min(88%,1216px)}
+.logo{display:flex;align-items:center;letter-spacing:-.04em}
+.logo svg{margin-right:.58rem}
+nav{min-height:70px}
+nav a{font-size:.92rem}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#061522;color:#fff}
+#cell-field{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+.hero:after{position:absolute;inset:0;z-index:-1;content:"";background:linear-gradient(90deg,rgba(3,15,28,.76),rgba(4,18,30,.34) 43%,transparent 66%);pointer-events:none}
+.hero .row{display:block;padding-block:clamp(4.6rem,7.3vw,8.1rem) clamp(5rem,8vw,8.3rem)}
+.hero-copy{width:min(46%,565px)}
+.hero h1{letter-spacing:-.054em;line-height:.97;font-size:clamp(5rem,8.7vw,8rem);font-weight:400}
+.hero .kicker{color:#8ce0d4;display:flex;align-items:center;font-size:.715rem;letter-spacing:.17em;margin-bottom:1.25rem}
+.hero .kicker:before{content:"";width:28px;background:currentColor;height:1px;margin-right:13px}
+.hero .subtitle{color:#eff9ff;font-size:clamp(1.65rem,2.36vw,2.3rem);line-height:1.18;max-width:26ch;text-wrap:balance;margin-block:1.06rem 1.25rem}
+.hero .text{color:#c2d1dc;font-size:1.02rem;line-height:1.63;max-width:49ch}
+.hero .actions{margin-top:2rem}
+.hero .action{background:rgba(11,32,46,.26);color:white;border-color:#83a4b0;border-radius:5px;font-size:.93rem;padding:.82rem 1.2rem}
+.hero .action:first-child{color:#07222e;background:#b1eee4;border-color:#b1eee4}
+.hero .action:first-child:hover{background:white}
+.hero .action:nth-child(2):hover{background:#234559}
+.hero .action:focus-visible,.hero button:focus-visible{outline-color:#97fff5}
+.animation-control{position:absolute;bottom:1.55rem;right:max(6%,(100% - 1216px)/2);display:flex;align-items:center;gap:.75rem;color:#cadae4;font:normal .78rem var(--sans);letter-spacing:.04em}
+#motion{display:grid;place-items:center;line-height:1;width:38px;height:38px;border:1px solid #cce2ed80;border-radius:50%;background:#0c223982;color:white;font-size:1rem;cursor:pointer}
+#motion:hover{background:#315563}
+.stats{border-top:0;padding-block:2.55rem}
+.stats strong{font-variant-numeric:lining-nums}
+#architecture{padding-block:5rem 2rem}
+#architecture h2{font-size:clamp(2.2rem,3.7vw,3.9rem)}
+#architecture .graph{padding-block:1.25rem}
+#architecture .text{margin-top:1.4rem}
+#resources{background:#091e2c}
+#resources .kicker{color:#b1eee4}
+@media(max-width:1000px){
+.hero-copy{width:48%}
+.hero .row{width:90%;max-width:none}
+.hero .subtitle{font-size:1.69rem}
+}
+@media(max-width:839px){
+.hero .row{padding-top:3.5rem;padding-bottom:calc(min(32vw,18vh)*2.72 + 4.5rem)}
+.hero-copy{width:100%;max-width:570px}
+.hero h1{font-size:clamp(4.2rem,13vw,6rem)}
+.hero .kicker{margin-bottom:1rem;font-size:.695rem}
+.hero .text{font-size:.96rem}
+.hero:after{background:linear-gradient(#051525b0 0%,#06172577 35%,transparent 60%)}
+.hero .actions{margin-top:1.25rem}
+.hero .subtitle{margin-block:.9rem 1rem}
+.hero .action{padding:.7rem 1rem}
+.animation-control{font-size:.7rem;right:5%;bottom:1rem;gap:.5rem}
+#architecture{padding-block:3.5rem 1rem}
+}
+@media(max-width:560px){
+nav{min-height:61px}
+nav a{font-size:.8rem}
+.logo svg{width:21px;margin-right:.25rem}
+.hero .row,.wrap{width:89%}
+.hero .row{padding-top:2.8rem;padding-bottom:calc(86vw + 1.6rem)}
+.hero .subtitle{font-size:1.55rem}
+.hero .action{font-size:.87rem;padding:.65rem .89rem}
+.hero .text{line-height:1.53}
+.stats{padding-block:1rem}
+}
+@media(max-width:375px){.logo svg{display:none}.hero .action{padding:.6rem .7rem;gap:.36rem}.hero .kicker{font-size:.60rem}}
+@media print{#cell-field,.animation-control,.hero:after{display:none}.hero .row{padding:2rem 0}.hero-copy{width:100%}.hero,.hero .subtitle,.hero .kicker,.hero .text{color:#122; background:white}}
+
+
+</style>
+<script src="cells.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#overview">Skip to overview</a>
+<header>
+<nav class="wrap" aria-label="Project navigation">
+<a class="logo" href="#top"><svg viewBox="0 0 32 32" width="29" height="29" fill="none" aria-hidden="true"><path d="M29 15C31 24 23 31 14 29S1 25 2 15 10 1 18 3 28 8 29 15Z" stroke="#1b6067" stroke-width="1.8"/><ellipse cx="14" cy="15" rx="6" ry="6.4" fill="#933852"/><circle cx="23" cy="12" r="2" fill="#3e8c8a"/><circle cx="22" cy="22" r="1.5" fill="#3e8c8a"/></svg>Lite<i>Pert</i></a>
+<div><a href="#overview">Overview</a><a href="#findings">Results</a><a href="#resources">Resources</a></div>
+</nav>
+</header>
+<main>
+<section class="hero" id="overview" aria-labelledby="title">
+<canvas id="cell-field" aria-hidden="true"></canvas>
+<div class="wrap row">
+<div class="hero-copy">
+<p class="kicker">Single-cell modeling</p>
+<h1 id="title">LitePert</h1>
+<p class="subtitle">Lightweight prediction of single&#8209;cell perturbation responses</p>
+<p class="text">LitePert predicts how gene expression changes after a perturbation. LitePert-MV uses measured responses from similar targets to improve predictions for unseen conditions.</p>
+<div class="actions">
+<a class="action" href="https://github.com/Ray-nh/LitePert">GitHub <span aria-hidden="true">↗</span></a>
+<a class="action" href="https://huggingface.co/Raynh945/LitePert">Hugging Face <span aria-hidden="true">↗</span></a>
+</div>
+</div>
+
+</div>
+<div class="animation-control"><span>Cell illustration</span><button id="motion" aria-label="Pause cell animation" type="button">Ⅱ</button></div>
+</section>
+<div class="wrap stats" aria-label="Key findings">
+<a href="#generalization"><strong>22.72%</strong><span>Lower mean squared error than LitePert on the standard split</span></a>
+<a href="#generalization"><strong>17.06%</strong><span>Lower error when entire biological process groups are held out</span></a>
+<a href="#inference"><strong>33.67×</strong><span>Faster inference on K562 than LitePert using 300 control cells</span></a>
+</div>
+<section class="wrap row" id="architecture" aria-labelledby="architecture-title">
+<div>
+<p class="kicker">Model architecture</p>
+<h2 id="architecture-title">Two views of a perturbation</h2>
+<p class="text">A two-layer transformer predicts changes in each control cell. A second branch compares targets using gene function, control expression and measured responses.</p>
+<p class="text">LitePert-MV learns how much to trust each measure of similarity by holding out training targets in turn. It combines the resulting estimates with the neural prediction.</p>
+</div>
+<figure>
+<a class="graph" href="figures/fig1.png" aria-label="Enlarge figure 1, LitePert-MV architecture"><img src="figures/fig1.png" width="3711" height="1856" fetchpriority="high" alt="The neural branch processes control cells while a parallel multi-view regression branch estimates target responses. Both feed the final prediction."></a>
+<figcaption><span><b>Figure 1</b>LitePert-MV architecture</span><a href="figures/fig1.png" aria-label="Enlarge figure 1">Enlarge</a></figcaption>
+</figure>
+</section>
+<section id="findings" class="wrap" aria-labelledby="results-title">
+<h2 id="results-title">Experimental results</h2>
+<article class="row" id="generalization">
+<div>
+<p class="kicker">Generalization</p>
+<h3>Predicting unseen perturbations</h3>
+<p class="text">We tested LitePert-MV on Adamson, Norman and Replogle RPE1. The standard GEARS split holds out perturbation conditions. A second test holds out groups of targets that share a Gene Ontology biological process.</p>
+<p class="text">LitePert-MV reduced mean squared error (MSE) relative to LitePert under both protocols. It also outperformed an equal blend of LitePert and GenePT regression by <strong>14.27%</strong> and <strong>10.56%</strong>, respectively.</p>
+<details><summary>How we estimated uncertainty</summary>
+<p>Each comparison uses three seeds per dataset. We calculated relative error reduction from the two means across nine runs. Paired resampling of perturbation conditions gave 95% intervals of 19.93–25.52% on the standard split and 14.55–19.62% on the module split. The intervals describe variation in condition composition with models and splits held fixed.</p></details>
+</div>
+<figure>
+<a class="graph" href="figures/fig2.png" aria-label="Enlarge figure 2, Error reduction across datasets"><img src="figures/fig2.png" width="3150" height="1453" loading="lazy" alt="Relative MSE reductions against LitePert and an equal blend, with 95 percent intervals for standard and GO holdouts."></a>
+<figcaption><span><b>Figure 2</b>Error reduction across datasets</span><a href="figures/fig2.png" aria-label="Enlarge figure 2">Enlarge</a></figcaption>
+</figure>
+</article>
+<article class="row" id="transfer">
+<div>
+<p class="kicker">Transfer across cell lines</p>
+<h3>Annotations help most when measurements are missing</h3>
+<p class="text">For 843 targets shared by K562 and RPE1, we asked how much functional annotations add when the same target has already been measured in the other cell line.</p>
+<p class="text">Without a reference measurement, annotations lowered MSE by <strong>10.95% in K562</strong> and <strong>11.72% in RPE1</strong>. With one, the reductions were 1.25% and 1.16%.</p>
+<details><summary>How targets were held out</summary>
+<p>We divided the targets into five groups. Each group served as the test set once. In each round we reserved 84 additional targets for validation and trained on the remaining targets.</p></details>
+</div>
+<figure>
+<a class="graph" href="figures/fig3.png" aria-label="Enlarge figure 3, Annotations and reference measurements"><img src="figures/fig3.png" width="3184" height="1240" loading="lazy" alt="Effects of annotations and measurements from a second cell line on K562 and RPE1 prediction errors."></a>
+<figcaption><span><b>Figure 3</b>Annotations and reference measurements</span><a href="figures/fig3.png" aria-label="Enlarge figure 3">Enlarge</a></figcaption>
+</figure>
+</article>
+<article class="row" id="inference">
+<div>
+<p class="kicker">Inference cost</p>
+<h3>Eight control cells were enough on K562</h3>
+<p class="text">The regression branch predicts once per condition. This lets the neural branch process fewer control cells. Reducing the input from 300 to 8 cells in the same fused model cut inference time from <strong>40.647 to 1.202 seconds</strong>, with a relative MSE increase of 0.0033%.</p>
+<p class="text">Against the original 300-cell LitePert model, the eight-cell model was <strong>33.67× faster</strong> and reduced MSE by <strong>22.64%</strong>.</p>
+<details><summary>Timing protocol</summary>
+<p>We timed three runs per test group on one NVIDIA A800 after warm-up. Total time is the sum of the five group medians. These measurements cover 843 K562 targets.</p></details>
+</div>
+<figure>
+<a class="graph" href="figures/fig4.png" aria-label="Enlarge figure 4, Accuracy and runtime on K562"><img src="figures/fig4.png" width="3196" height="1702" loading="lazy" alt="Eight inference configurations compared by mean squared error, correlation of expression changes and inference time."></a>
+<figcaption><span><b>Figure 4</b>Accuracy and runtime on K562</span><a href="figures/fig4.png" aria-label="Enlarge figure 4">Enlarge</a></figcaption>
+</figure>
+</article>
+<article class="row" id="arena">
+<div>
+<p class="kicker">SC-Arena</p>
+<h3>Can language models predict the direction of change?</h3>
+<p class="text">In a separate benchmark of two language models, perturbation prediction had the lowest score among five tasks. The models scored <strong>38.77</strong> and <strong>25.29</strong> out of 100 on that task.</p>
+<p class="text">On the same 138 perturbation questions, a supervised multi-view regressor reached <strong>85.45% balanced accuracy</strong> for up- and down-regulation. This measures directional recall on a different scale from the language judge’s ratings.</p>
+<details><summary>Scoring and incomplete coverage</summary>
+<p>Each model answered 2,208 of 2,216 questions per round. Scientific question answering covered 246 of 254 questions. The eight missing cases were excluded. A judge rated responses from 0 to 5. We averaged two rounds and scaled each task to 100. Scores across the five tasks totaled 292.54 for deepseek-v4-pro and 281.74 for gpt-6.2-sol.</p></details>
+</div>
+<figure>
+<a class="graph" href="figures/fig5.png" aria-label="Enlarge figure 5, SC-Arena task scores"><img src="figures/fig5.png" width="3180" height="1370" loading="lazy" alt="Two-round average scores for deepseek-v4-pro and gpt-6.2-sol across five tasks. The short lines span the two observed scores."></a>
+<figcaption><span><b>Figure 5</b>SC-Arena task scores</span><a href="figures/fig5.png" aria-label="Enlarge figure 5">Enlarge</a></figcaption>
+</figure>
+</article>
+</section>
+<section id="resources" aria-labelledby="resources-title">
+<div class="wrap row">
+<div>
+<p class="kicker">Reproducibility</p>
+<h2 id="resources-title">Code and models</h2>
+<p>From the repository root, verify the published estimates offline using Python 3.11 or 3.12.</p>
+<code>python scripts/verify_results.py</code>
+</div>
+<div class="links">
+<a href="https://github.com/Ray-nh/LitePert">Source code and experiments <span aria-hidden="true">↗</span></a>
+<a href="https://huggingface.co/Raynh945/LitePert">Model weights and processed data <span aria-hidden="true">↗</span></a>
+<a href="https://huggingface.co/Raynh945/LitePert/blob/main/SOURCES.md">Data sources and licenses <span aria-hidden="true">↗</span></a>
+<a href="https://github.com/Ray-nh/LitePert/tree/main/results">Results and benchmark tables <span aria-hidden="true">↗</span></a>
+</div>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span>LitePert &nbsp;·&nbsp; <a href="https://github.com/Ray-nh/LitePert/blob/main/LICENSE">MIT License</a> for project code</span><a href="#top">Back to top ↑</a></div></footer>
+<dialog aria-labelledby="figure-title">
+<div class="tools"><strong id="figure-title"></strong><a id="original" href="figures/fig1.png">Original</a><button id="zoom" type="button">Zoom in</button><button id="close" type="button">Close</button></div>
+<div class="viewport"><img alt=""></div>
+</dialog>
+<script>
+const modal=document.querySelector('dialog'), viewport=modal.querySelector('.viewport'), image=viewport.querySelector('img');
+const zoom=document.querySelector('#zoom');
+function scale(full){
+ viewport.classList.toggle('full',full);
+ zoom.textContent=full?'Fit image':'Zoom in';
+ viewport.scrollTo(0,0);
+}
+document.querySelectorAll('figure a').forEach(link=>link.addEventListener('click',event=>{
+ if(!modal.showModal||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ const figure=link.closest('figure'), original=figure.querySelector('img');
+ image.src=original.src;
+ image.alt=original.alt;
+ document.querySelector('#figure-title').textContent=figure.querySelector('b').textContent;
+ document.querySelector('#original').href=original.src;
+ scale(false);
+ modal.showModal();
+}));
+zoom.addEventListener('click',()=>scale(!viewport.classList.contains('full')));
+document.querySelector('#close').addEventListener('click',()=>modal.close());
+modal.addEventListener('click',event=>{if(event.target===modal)modal.close()});
+const links=Array.from(document.querySelectorAll('nav div a'));
+function highlight(){
+ const active=links.filter(link=>document.querySelector(link.hash).getBoundingClientRect().top<innerHeight*.38).pop();
+ const current=innerHeight+scrollY>=document.documentElement.scrollHeight-2?links[2]:active;
+ links.forEach(link=>{if(link===current)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});
+}
+addEventListener('scroll',highlight,{passive:true});
+addEventListener('resize',highlight);
+highlight();
+</script>
+</body>
+</html>

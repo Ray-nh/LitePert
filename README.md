@@ -1,10 +1,47 @@
 # LitePert
 
-**Lightweight prediction of single-cell perturbation responses** · 轻量化单细胞扰动响应预测
+**Lightweight prediction of single-cell perturbation responses**
+
+[Project page](https://ray-nh.github.io/LitePert/) · [Model collection](https://huggingface.co/Raynh945/LitePert) · [Results](results/README.md)
 
 LitePert predicts changes in gene expression from control cells and a representation of the perturbed targets. LitePert-MV adds a regression branch that compares targets through functional annotations, control expression and measured responses. Its weights are learned from errors on targets held out inside the training set. The regression branch computes one prediction per condition, so the neural branch can process fewer control cells.
 
 ![LitePert-MV, with the cell-level neural branch above and the target-level regression branch below](figures/fig1.png)
+
+## Models and processed data
+
+Download the [public model collection](https://huggingface.co/Raynh945/LitePert) with Python 3.11 or 3.12. The installer verifies the SHA-256 digest of each archive and leaves matching local files in place. It stops if a local file has different contents.
+
+```sh
+python scripts/download_artifacts.py --output assets
+python -m pip install "torch>=2.6,<3" numpy h5py safetensors
+python assets/transfer/load_litepert.py
+python assets/k562/load_k562.py --demo
+python assets/mv/verify.py --transfer assets/transfer
+```
+
+| Archive | Size | Contents |
+| --- | ---: | --- |
+| [Core](https://huggingface.co/Raynh945/LitePert/resolve/main/litepert-core.zip) | 51 MB | All 18 neural heads, model definition and CPU loader |
+| [Prepared inputs](https://huggingface.co/Raynh945/LitePert/resolve/main/litepert-prepared.zip) | 66 MB | Split assignments, gene and row indices, control summaries, condition profiles and matrix reconstruction |
+| [Features](https://huggingface.co/Raynh945/LitePert/resolve/main/litepert-features.zip) | 84 MB | 1,667 aligned targets, normalized vectors, description features, GO annotations and similarity matrices |
+| [LitePert-MV](https://huggingface.co/Raynh945/LitePert/resolve/main/litepert-mv.zip) | 2.4 MB | 54 fitted regressions and six Norman combination models |
+| [K562](https://huggingface.co/Raynh945/LitePert/resolve/main/litepert-k562.zip) | 47 MB | 10 neural heads over five held-out target groups, aligned feature indices and regression estimates |
+
+The two neural examples use a mean control profile and a cached projection. For all neural heads, obtain the matching [scGPT-human checkpoint](https://huggingface.co/wanglab/scGPT-human/resolve/a24c237737a40f3720f75abb555489e9fe753be6/best_model.pt) from the upstream project. The full benchmark averages individual predictions and requires the original controls.
+
+```sh
+python assets/transfer/load_litepert.py --all --scgpt best_model.pt
+python assets/k562/load_k562.py --demo --family neural --fold 3 --scgpt best_model.pt
+```
+
+To rebuild the dense arrays, extract the matching GEARS H5AD file from one of the [original archives](https://huggingface.co/Raynh945/LitePert/blob/main/SOURCES.md) and point the reconstruction script at it. For example, use the Adamson file for this command.
+
+```sh
+python assets/transfer/rebuild_matrices.py --root assets/transfer --dataset adamson --h5ad perturb_processed.h5ad
+```
+
+The three source archives reproduced all 36 dense arrays by SHA-256. The release contains processed indices and condition-level summaries. It excludes raw cell matrices, cell identifiers, upstream checkpoints and optimizer states. See the [source credits and terms](https://huggingface.co/Raynh945/LitePert/blob/main/SOURCES.md) and [archive checksums](https://huggingface.co/Raynh945/LitePert/resolve/main/SHA256SUMS).
 
 ## Check the results
 
@@ -73,10 +110,10 @@ A separate supervised analysis checks predicted directions on 138 perturbation q
 | [experiments/core](experiments/core/) | Neural model, multi-view regression, split evaluation, ablations, target and combination holdouts |
 | [experiments/extension](experiments/extension/) | Cross-cell-line validation, annotation ablations, joint inference, timing and paired scoring |
 | [results](results/README.md) | Aggregate CSVs, per-split metrics, resampling estimates and coverage counts |
-| [scripts](scripts/) | Offline consistency checks and plotting code |
+| [scripts](scripts/) | Verified artifact downloads, offline consistency checks and plotting code |
 | [figures](figures/) | Model diagram and report figures |
 
-The tables support verification of the reported point estimates and redrawing the plots. Recomputing confidence intervals from individual predictions or refitting the models requires additional inputs. Raw expression data, historical preprocessing and split builders, feature banks, original training records, pretrained weights and per-condition predictions are outside this release. The SC-Arena release here covers aggregate evaluation. It excludes API clients, prompts, answer text and credentials.
+The tables support offline verification of the reported point estimates and redrawing the plots. The downloadable model collection provides the fitted tensors, processed splits and functional feature banks. Refitting from scratch also requires external inputs and the original training setup. SC-Arena results are distributed as aggregate scores only.
 
 ## Data and attribution
 

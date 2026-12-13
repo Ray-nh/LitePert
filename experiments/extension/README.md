@@ -2,6 +2,10 @@
 
 These scripts run the matched K562 and RPE1 study, annotation ablations, reverse transfer and the eight-configuration K562 inference benchmark. Run each command in a separate process from this directory. The training modules use the project code in [../core/code](../core/code). The prepared data, reference annotations, encoder weights, predictions and training records are separate local inputs or outputs.
 
+## Portable models
+
+The [K562 package](https://huggingface.co/Raynh945/LitePert/resolve/main/litepert-k562.zip) contains ten fitted neural heads, five target partitions, regression outputs and an example on a mean control profile. See the [installation guide](../../README.md#models-and-processed-data). The native training pipeline below additionally uses upstream sources and intermediate outputs.
+
 ## Quick checks
 
 Python 3.11 or 3.12 with NumPy and SciPy is sufficient for the offline scorer. The small CPU model check also uses PyTorch, h5py and scikit-learn. Use a virtual environment and select a PyTorch build compatible with your hardware.
